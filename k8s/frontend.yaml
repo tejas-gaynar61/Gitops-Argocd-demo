@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexusops-frontend
+  namespace: nexusops
+  labels:
+    app: nexusops-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nexusops-frontend
+  template:
+    metadata:
+      labels:
+        app: nexusops-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: tejasgaynar61/nexusops-frontend:v3
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+              name: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexusops-frontend
+  namespace: nexusops
+spec:
+  type: ClusterIP
+  selector:
+    app: nexusops-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      protocol: TCP

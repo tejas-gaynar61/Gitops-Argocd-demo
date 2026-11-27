@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexusops-backend
+  namespace: nexusops
+  labels:
+    app: nexusops-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nexusops-backend
+  template:
+    metadata:
+      labels:
+        app: nexusops-backend
+    spec:
+      serviceAccountName: nexusops-backend
+      containers:
+        - name: backend
+          image: tejasgaynar61/nexusops-backend:v3
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+              name: http
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexusops-backend
+  namespace: nexusops
+spec:
+  type: ClusterIP
+  selector:
+    app: nexusops-backend
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+      protocol: TCP

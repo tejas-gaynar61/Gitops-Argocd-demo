@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nexusops
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: nexusops-backend
+  namespace: nexusops
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: nexusops-backend-readonly
+rules:
+  # Read Kubernetes nodes and pods
+  - apiGroups: [""]
+    resources:
+      - nodes
+      - pods
+    verbs:
+      - get
+      - list
+      - watch
+
+  # Read Kubernetes deployments
+  - apiGroups: ["apps"]
+    resources:
+      - deployments
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: nexusops-backend-readonly
+subjects:
+  - kind: ServiceAccount
+    name: nexusops-backend
+    namespace: nexusops
+roleRef:
+  kind: ClusterRole
+  name: nexusops-backend-readonly
+  apiGroup: rbac.authorization.k8s.io
